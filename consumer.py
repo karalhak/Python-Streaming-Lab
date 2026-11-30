@@ -12,6 +12,9 @@ from queue import Queue
 
 class Consumer:
     def __init__(self, q):
+        self.q=q
+        self.total_amount=0.0
+        self.event_count=0
         """
         PARAMETERS:
         - q : the shared queue (simulated topic)
@@ -24,6 +27,9 @@ class Consumer:
         
 
     def start(self):
+        while True:
+            event = self.q.get()
+            print(f"[Consumer] Received:{event}")
         """
         Main loop of the consumer.
 
@@ -35,6 +41,20 @@ class Consumer:
     
 
     def process(self, event):
+        time.sleep(0.2)
+        amount = float(event.get("amount", 0))
+        if amount <= 0:
+            print(f"[Consumer] Ignored transaction with non-positive amount: {amount}")
+            return
+
+        self.total_amount += amount
+        self.event_count += 1
+
+        print(
+            f"[Consumer] Processed #{self.event_count} | "
+            f"Amount: ${amount:.2f} | Running Total: ${self.total_amount:.2f}"
+        )
+        
         """
         TODO:
         - Simulate some processing time using time.sleep().

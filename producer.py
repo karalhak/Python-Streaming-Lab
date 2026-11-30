@@ -13,6 +13,9 @@ from queue import Queue
 
 class CSVProducer:
     def __init__(self, csv_path, q, delay=1.0):
+        self.csv_path = csv_path
+        self.q = q
+        self.delay = delay
         """
         PARAMETERS:
         - csv_path : path to the CSV file (str)
@@ -22,6 +25,17 @@ class CSVProducer:
        TODO : Implement the __init__ method to initialize the producer.
        """
     def start(self):
+        with open(self.csv_path, mode="r", newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                print(f"[Producer] Sending: {row}")
+                self.q.put(row)
+
+                # Simulate irregular network arrival delays around self.delay
+                jitter = random.uniform(-0.2, 0.2) * self.delay
+                time.sleep(max(0.05, self.delay + jitter))
+
+        print("[Producer] Finished streaming all rows from CSV.")
         """
         This method should:
         1. Open the CSV file.
